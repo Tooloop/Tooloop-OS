@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+    <menu id="root-menu">
+
+        <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_start_presentation.png" label="Start presentation">
+            <action name="Execute" command="/bin/bash /assets/presentation/start-presentation.sh"/>
+        </item>
+
+        <separator/>
+
+        <menu
+            icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_settings.png"
+            id="settings-menu"
+            label="Settings"
+            execute="/bin/bash /home/tooloop/.config/labwc/settings-menu.sh"
+        />
+
+        <menu
+            icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_tools.png"
+            id="tools-menu"
+            label="Tools">
+
+            <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_browser.png" label="Browser">
+                <action name="Execute" command="chromium --ozone-platform-hint=auto --temp-profile"/>
+            </item>
+            <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_clock.png" label="Clock">
+                <action name="Execute" command="tooloop-clock"/>
+            </item>
+            <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_file_manager.png" label="File Manager">
+                <action name="Execute" command="thunar"/>
+            </item>
+            <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_terminal.png" label="Terminal">
+                <action name="Execute" command="foot"/>
+            </item>
+            <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_text_editor.png" label="Text Editor">
+                <action name="Execute" command="mousepad"/>
+            </item>
+        </menu>
+
+        <separator/>
+
+        <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_reboot.png" label="Reboot">
+            <action name="Execute" command="sudo reboot --no-wall"/>
+        </item>
+        <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_power_off.png" label="Power off">
+            <action name="Execute" command="sudo poweroff --no-wall"/>
+        </item>
+
+    </menu>
+</openbox_menu>

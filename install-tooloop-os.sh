@@ -1,11 +1,5 @@
 #!/bin/bash
 
-# Say hi
-echo "-------------------------------------------------------------------------"
-echo "Tooloop OS"
-echo "-------------------------------------------------------------------------"
-echo " "
-
 # get the path to the script
 SCRIPT_PATH="`dirname \"$0\"`"                  # relative
 SCRIPT_PATH="`( cd \"$SCRIPT_PATH\" && pwd )`"  # absolutized and normalized
@@ -30,83 +24,56 @@ sed -i "s/#\$nrconf{restart} = 'i';/\$nrconf{restart} = 'l';/" /etc/needrestart/
 # Update
 # ------------------------------------------------------------------------------
 echo " "
-echo "-------------------------------------------------------------------------"
-echo "1/3 --- Updating system"
-echo "-------------------------------------------------------------------------"
+echo " "
+echo "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓"
+echo "┃                                       ┃"
+echo "┃  1/3 --- Updating system              ┃"
+echo "┃                                       ┃"
+echo "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+echo " "
 echo " "
 
 # Updating system first
 apt update -y
-apt dist-upgrade -y
+apt full-upgrade -y
 
 
 # ------------------------------------------------------------------------------
 # Packages
 # ------------------------------------------------------------------------------
 echo " "
-echo "-------------------------------------------------------------------------"
-echo "2/3 --- Installing base packages"
-echo "-------------------------------------------------------------------------"
+echo " "
+echo "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓"
+echo "┃                                       ┃"
+echo "┃  2/3 --- Installing base packages     ┃"
+echo "┃                                       ┃"
+echo "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+echo " "
 echo " "
 
 # Install base packages
-apt install -y \
-  arandr \
-  augeas-doc \
-  augeas-lenses \
-  augeas-tools \
-  avahi-daemon \
-  bash-completion \
-  chromium-browser \
-  curl \
-  dpkg-dev \
-  gcc \
-  git \
-  git-lfs \
-  hsetroot \
-  htop \
-  libnss-mdns \
-  make \
-  mousepad \
-  nano \
-  netatalk \
-  obconf \
-  openbox \
-  pavucontrol \
-  pcregrep \
-  psmisc \
-  pulseaudio \
-  scrot \
-  ssh \
-  thunar \
-  tree \
-  unclutter-startup \
-  unclutter-xfixes \
-  unzip \
-  vainfo \
-  x11-xserver-utils \
-  x11vnc \
-  xdotool \
-  xorg \
-  xterm \
-  zip
+apt install $(grep -vE "^\s*#" packages.list  | tr "\n" " ")
 
 
 # ------------------------------------------------------------------------------
 # Config
 # ------------------------------------------------------------------------------
 echo " "
-echo "-------------------------------------------------------------------------"
-echo "3/3 --- Configuring system"
-echo "-------------------------------------------------------------------------"
+echo " "
+echo "┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓"
+echo "┃                                       ┃"
+echo "┃  3/3 --- Configuring system           ┃"
+echo "┃                                       ┃"
+echo "┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛"
+echo " "
 echo " "
 
 # Allow shutdown commands without password and add tooloop scripts path to sudo
 cat >/etc/sudoers.d/tooloop <<EOF
 # find and autocomplete tooloop scripts using sudo
 Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/opt/tooloop/scripts"
-# make an alias for x11vnc start and stop commands
-Cmnd_Alias VNC_CMNDS = /bin/systemctl start x11vnc, /bin/systemctl stop x11vnc
+# make an alias for wayvnc start and stop commands
+Cmnd_Alias VNC_CMNDS = /bin/systemctl start wayvnc, /bin/systemctl stop wayvnc
 # allow these commands without using a password
 tooloop     ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown, VNC_CMNDS
 EOF
@@ -129,7 +96,9 @@ mkdir -p /assets/screenshots
 # Mount /assets folder to /media/assets so snaps have access to it
 # https://askubuntu.com/questions/1228899/how-to-access-files-outside-of-home-in-snap-apps
 mkdir /media/assets
-echo "/assets /media/assets none bind,rw 0 0" | tee -a /etc/fstab
+if ! grep -q "/assets /media/assets" /etc/fstab; then
+  echo "/assets /media/assets none bind,rw 0 0" | tee -a /etc/fstab
+fi
 
 # Silent boot
 augtool<<EOF
@@ -157,7 +126,7 @@ cat >/etc/issue.net <<EOF
      |     |       | |       | |     |       | |       | |       |
       \___  \____ /   \____ /   \___  \____ /   \____ /  |  ____/
                                                          |
-                              based on Ubuntu 24.04 LTS  |
+                              based on Ubuntu 26.04 LTS  |
 
 
 Hint: There's a bunch of convenient aliases starting with tooloop-...
@@ -192,17 +161,24 @@ systemctl mask unattended-upgrades.service
 cp "$SCRIPT_PATH"/files/bashrc /home/tooloop/.bashrc
 chown tooloop:tooloop /home/tooloop/.bashrc
 
-# Copy Openbox theme
-cp -R "$SCRIPT_PATH"/files/openbox-theme/* /usr/share/themes/
+# Copy labwc theme
+cp -R "$SCRIPT_PATH"/files/labwc-theme/* /usr/share/themes/
 
-# Copy Openbox config
+# Copy labwc config
 mkdir -p /home/tooloop/.config
-mkdir -p /home/tooloop/.config/openbox
-cp -R "$SCRIPT_PATH"/files/openbox-config/* /home/tooloop/.config/openbox/
+mkdir -p /home/tooloop/.config/labwc
+cp -R "$SCRIPT_PATH"/files/labwc/* /home/tooloop/.config/labwc/
 
 # Copy Openbox menu icons
 mkdir -p /home/tooloop/.config/openbox-menu-icons
 cp -R "$SCRIPT_PATH"/files/openbox-menu-icons/* /home/tooloop/.config/openbox-menu-icons/
+
+# Copy Foot config
+mkdir -p /home/tooloop/.config/foot
+cp -R "$SCRIPT_PATH"/files/foot/* /home/tooloop/.config/foot/
+
+# Copy invisible cursor theme (replaces unclutter)
+cp -R "$SCRIPT_PATH"/files/cursor-theme/* /usr/share/icons/
 
 # Copy Clear Sans font
 cp -R "$SCRIPT_PATH"/include/clearsans /usr/share/fonts/truetype
@@ -239,46 +215,63 @@ EOF
 systemctl enable tooloop-control
 systemctl start tooloop-control
 
-# Create a systemd target for Xorg
-# info here: https://superuser.com/a/1128905
+# Create a systemd target for the wayland session
+# is started by the labwc autostart script
 mkdir -p /usr/lib/systemd/user
-cat > /usr/lib/systemd/user/xsession.target <<EOF
+cat > /usr/lib/systemd/user/wayland-session.target <<EOF
 [Unit]
-Description=XSession
+Description=Wayland session
 BindsTo=graphical-session.target
 EOF
 
 # Create a systemd service for the VNC server
-cat > /usr/lib/systemd/user/x11vnc.service <<EOF
+# Password auth needs a TLS certificate - we generate a self-signed one.
+cat > /usr/lib/systemd/user/wayvnc.service <<EOF
 [Unit]
-Description=x11vnc screen sharing service
+Description=wayvnc screen sharing service
 
 [Service]
-Environment=DISPLAY=:0
-Environment=XAUTHORITY=/home/tooloop/.Xauthority
 Type=simple
-ExecStart=/bin/sh -c '/usr/bin/x11vnc -shared -forever -passwd tooloop'
-Restart=on-success
-SuccessExitStatus=3
+ExecStart=/usr/bin/wayvnc 0.0.0.0 5900
+Restart=always
 
 [Install]
-WantedBy=xsession.target
+WantedBy=wayland-session.target
+EOF
+
+# Prepare the wayvnc config: port 5900, user/password auth like the old
+# x11vnc -passwd setup, self-signed TLS certificate for encryption
+mkdir -p /home/tooloop/.config/wayvnc
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout /home/tooloop/.config/wayvnc/tls_key.pem \
+  -out /home/tooloop/.config/wayvnc/tls_cert.pem \
+  -days 3650 -subj "/CN=tooloop" >/dev/null 2>&1
+cat > /home/tooloop/.config/wayvnc/config <<EOF
+address=0.0.0.0
+port=5900
+enable_auth=true
+username=tooloop
+password=tooloop
+private_key_file=/home/tooloop/.config/wayvnc/tls_key.pem
+certificate_file=/home/tooloop/.config/wayvnc/tls_cert.pem
 EOF
 
 
 # Create a cronjob to take a screenshot every minute (but disable it by default)
 # and one to clean up screenshots every day at 00:00
+# grim needs the wayland session environment instead of DISPLAY
 if ! crontab -u tooloop -l | grep -q tooloop-screenshot; then
-  (crontab -u tooloop -l ; echo "# * * * * * env DISPLAY=:0.0 /opt/tooloop/scripts/tooloop-screenshot") | crontab -u tooloop -
+  (crontab -u tooloop -l ; echo "# * * * * * env XDG_RUNTIME_DIR=/run/user/$(id -u tooloop) WAYLAND_DISPLAY=wayland-0 /opt/tooloop/scripts/tooloop-screenshot") | crontab -u tooloop -
   (crontab -u tooloop -l ; echo "0 0 * * * /opt/tooloop/scripts/tooloop-screenshots-clean") | crontab -u tooloop -
 fi
 
 
-# make Enttec USB DMX devices accessable to the tooloop user
+# Make various devices accessable to the tooloop user
+# - Enttec USB DMX: ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001"
 usermod -aG tty tooloop
 usermod -aG dialout tooloop
 cat > /etc/udev/rules.d/75-permissions-enttec.rules <<EOF
-SUBSYSTEM=="usb", ACTION=="add|change", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", "MODE="0666"
+SUBSYSTEM=="usb", ACTION=="add|change", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", MODE="0666"
 EOF
 
 # Create local deb repository
@@ -287,7 +280,7 @@ mkdir -p /assets/packages/conf/
 cat > /assets/packages/conf/distributions <<EOF
 Origin: Tooloop_Local_Repo
 Label: Tooloop_Local_Repo
-Codename: jammy
+Codename: resolute
 Architectures: amd64
 Components: main
 Description: Local repository for Tooloop presentations and addons
@@ -319,25 +312,59 @@ chown -R tooloop:tooloop /assets/
 chown -R tooloop:tooloop /home/tooloop/
 chown -R tooloop:tooloop /opt/tooloop/
 
-# Configure netatalk so we can see the assets and home folders on a Macs Finder
-cat > /etc/netatalk/afp.conf <<EOF
-;
-; Netatalk 3.x configuration file
-;
-
+# Configure samba so we can see the assets and home folders on a Macs Finder
+# (replacement for netatalk/afp - Apple has deprecated the Apple Filing Protocol)
+cat >/etc/samba/smb.conf <<EOF
 [Global]
-; Global server settings
+   server role = standalone server
+   server min protocol = SMB2
 
-[Homes]
-basedir regex = /home
+   # workgroup / netbios name for windows clients (nmbd)
+   workgroup = WORKGROUP
+
+   # Apple client compatibility (metadata, resource forks)
+   vfs objects = fruit streams_xattr
+   fruit:metadata = stream
+   fruit:model = MacSamba
 
 [Assets]
-path = /assets
+   path = /assets
+   browseable = yes
+   writable = yes
+
+[homes]
+   comment = Home Directories
+   browseable = yes
+   writable = yes
+   valid users = %S
 EOF
+
+# Samba has its own password database, system passwords are not used.
+# Register the tooloop user (same password pattern as the rest of the box).
+# pdbedit -L lists registered users, guarding against reinstall runs.
+if ! pdbedit -L 2>/dev/null | grep -q '^tooloop:'; then
+  printf 'tooloop\ntooloop\n' | smbpasswd -a -s tooloop
+fi
+
+# File sharing for macOS (avahi/mDNS), Windows Explorer network discovery
+# (wsd via wsdd), legacy \\hostname resolution (nmbd), and plain UNC paths
+systemctl enable --now smbd nmbd wsdd
 
 # Publish services over Avahi/Bonjour
 cp /usr/share/doc/avahi-daemon/examples/sftp-ssh.service /etc/avahi/services
 cp /usr/share/doc/avahi-daemon/examples/ssh.service /etc/avahi/services
+
+cat > /etc/avahi/services/smb.service <<EOF
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+ <name replace-wildcards="yes">%h</name>
+ <service>
+ <type>_smb._tcp</type>
+ <port>445</port>
+ </service>
+</service-group>
+EOF
 
 cat > /etc/avahi/services/vnc.service <<EOF
 <?xml version="1.0" standalone='no'?><!--*-nxml-*-->

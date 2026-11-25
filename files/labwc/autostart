@@ -1,0 +1,47 @@
+# labwc autostart
+# Executed as a shell script after labwc has started and read its
+# configuration. All lines run in the background by appending &.
+
+#-------------------------------------------------------------------------------
+# Set resolution / rotate screen
+#
+# Changes made in wdisplays are not persistent. To make them persistent on a
+# given appliance, hardcode them here. Run 'wlr-randr' without arguments to
+# list the output names, then uncomment and adjust:
+#-------------------------------------------------------------------------------
+
+# wlr-randr --output <OUTPUT_NAME> --mode <MODE>@<RATE> &
+# wlr-randr --output <OUTPUT_NAME> --transform normal|left|right|inverted &
+
+
+#-------------------------------------------------------------------------------
+# Rotate touch input
+#
+# Under Wayland, touchscreen calibration is done via libinput instead of
+# xinput. Set a per-device 'Coordinate Transformation Matrix' through a udev
+# hwdb rule, e.g. /etc/udev/hwdb.d/61-tooloop-touch.hwdb:
+#   libinput:name:*Pixart Imaging, Inc. Optical Touch*:dmi:*
+#    LIBINPUT_CALIBRATION_MATRIX=0 -1 1 1 0 0
+# then apply with: systemd-hwdb update && udevadm trigger
+# See http://tooloop.org/Cookbook/Touch%20Input%20Mapping for the matrizes.
+#-------------------------------------------------------------------------------
+
+
+#-------------------------------------------------------------------------------
+# Start your presentation
+#-------------------------------------------------------------------------------
+/bin/bash /assets/presentation/start-presentation.sh &
+
+
+#-------------------------------------------------------------------------------
+# Cleanup screenshots at reboot (there's also a cronjob at 00:00)
+#-------------------------------------------------------------------------------
+tooloop-screenshots-clean &
+
+
+#-------------------------------------------------------------------------------
+# Start the wayland-session systemd target, which in turn triggers all services
+# depending on it (e.g. the VNC server)
+#-------------------------------------------------------------------------------
+systemctl --user import-environment PATH WAYLAND_DISPLAY DISPLAY XDG_RUNTIME_DIR
+systemctl --no-block --user start wayland-session.target

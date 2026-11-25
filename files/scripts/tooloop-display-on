@@ -1,5 +1,8 @@
 #!/bin/bash
 
-xset dpms force on && xset -dpms
+# Turn all displays on, then disable further DPMS timeouts
+#
+
+wlopm --on '*'
 
 exit 0

@@ -1,5 +1,8 @@
 #!/bin/bash
 
-xset dpms force off
+# Turn all displays off
+#
+
+wlopm --off '*'
 
 exit 0

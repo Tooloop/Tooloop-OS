@@ -1,6 +1,6 @@
 #!/bin/bash
 
-systemctl --user stop x11vnc.service
-systemctl --user disable x11vnc.service
+systemctl --user stop wayvnc.service
+systemctl --user disable wayvnc.service
 
 exit 0

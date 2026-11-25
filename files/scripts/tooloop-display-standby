@@ -1,5 +1,10 @@
 #!/bin/bash
 
-xset dpms force standby
+# Turn all displays off
+# wlr-output-power-management (and therefore wlopm) only knows on/off,
+# there is no dedicated standby state like there was with xset dpms
+#
+
+wlopm --off '*'
 
 exit 0

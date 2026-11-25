@@ -1,19 +1,25 @@
 #!/bin/bash
 
-xsetroot -solid "#e60050"
-sleep 0.15
-xsetroot -solid black
-sleep 0.15
-xsetroot -solid "#e60050"
-sleep 0.15
-xsetroot -solid black
-sleep 0.15
-xsetroot -solid "#e60050"
-sleep 0.15
-xsetroot -solid black
-sleep 0.15
-xsetroot -solid "#e60050"
-sleep 0.15
-xsetroot -solid black
+# Flash the desktop background black / Tooloop-magenta a few times.
+# Replaces the old xsetroot -solid implementation.
+#
+# Each swaybg instance keeps running until it is killed, so we swap it
+# out repeatedly and remove the last one, which brings back the plain
+# black background from the autostart.
+
+PIDS=""
+for color in "#e60050" black "#e60050" black "#e60050" black "#e60050" black; do
+    for pid in $PIDS; do
+        kill "$pid" 2>/dev/null
+    done
+    PIDS=""
+    swaybg -m solid_color -c "$color" >/dev/null 2>&1 &
+    PIDS="$!"
+    sleep 0.15
+done
+
+for pid in $PIDS; do
+    kill "$pid" 2>/dev/null
+done
 
 exit 0

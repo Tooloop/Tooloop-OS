@@ -1,0 +1,15 @@
+# labwc environment file
+# Parsed directly by labwc on startup and re-loaded on --reconfigure.
+# KEY=value per line, no shell syntax. $VARS and ~ are expanded.
+
+# Cursor: transparent theme replaces unclutter (no notifications / invisible
+# desktop for signage). The theme is shipped under /usr/share/icons/tooloop.
+XCURSOR_THEME=tooloop-invisible
+XCURSOR_SIZE=8
+
+# Chromium runs wayland-native via --ozone-platform-hint=auto (set in the
+# scripts that launch it), so no MOZ/CHROMIUM env hacks are needed here.
+
+# GTK applications (thunar, mousepad) pick the wayland backend automatically.
+# Qt applications, if ever used, would need:
+# QT_QPA_PLATFORM=wayland
