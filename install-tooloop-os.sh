@@ -185,12 +185,15 @@ cp -R "$SCRIPT_PATH"/files/scripts /opt/tooloop
 chmod +x /opt/tooloop/scripts/*
 
 # Get control center
-git clone https://github.com/tooloop/Tooloop-Control.git /opt/tooloop/control-center
+git clone --branch 26.04 https://github.com/tooloop/Tooloop-Control.git /opt/tooloop/control-center
 
 # Install dependencies
 /bin/bash /opt/tooloop/control-center/install.sh
 
 # Create a systemd service for control center
+# Runs as a root system service; all display/audio access goes through the
+# tooloop user session, which the controllers wrap with their own env
+# (XDG_RUNTIME_DIR/WAYLAND_DISPLAY for wlopm, su -c pactl for audio).
 mkdir -p /usr/lib/systemd/system/
 cat > /usr/lib/systemd/system/tooloop-control.service <<EOF
 [Unit]
@@ -198,8 +201,6 @@ Description=Tooloop control center
 After=network.target
 
 [Service]
-Environment=DISPLAY=:0
-Environment=XAUTHORITY=/home/tooloop/.Xauthority
 ExecStart=/opt/tooloop/control-center/venv/bin/python /opt/tooloop/control-center/app.py
 Restart=always
 
@@ -255,9 +256,9 @@ EOF
 
 # Create a cronjob to take a screenshot every minute (but disable it by default)
 # and one to clean up screenshots every day at 00:00
-# grim needs the wayland session environment instead of DISPLAY
+# The screenshot script sets its own wayland session environment.
 if ! crontab -u tooloop -l | grep -q tooloop-screenshot; then
-  (crontab -u tooloop -l ; echo "# * * * * * env XDG_RUNTIME_DIR=/run/user/$(id -u tooloop) WAYLAND_DISPLAY=wayland-0 /opt/tooloop/scripts/tooloop-screenshot") | crontab -u tooloop -
+  (crontab -u tooloop -l ; echo "# * * * * * /opt/tooloop/scripts/tooloop-screenshot") | crontab -u tooloop -
   (crontab -u tooloop -l ; echo "0 0 * * * /opt/tooloop/scripts/tooloop-screenshots-clean") | crontab -u tooloop -
 fi
 
@@ -295,7 +296,7 @@ touch /opt/tooloop/control-center/installed_app/.keep
 # Get bundled packages
 # TODO: download release from github
 # https://github.com/Tooloop/Tooloop-Packages/issues/2
-git clone https://github.com/Tooloop/Tooloop-Packages.git /home/tooloop/Tooloop-Packages
+git clone --branch 26.04 https://github.com/Tooloop/Tooloop-Packages.git /home/tooloop/Tooloop-Packages
 cd /home/tooloop/Tooloop-Packages
 ./build.sh
 ./deploy.sh
