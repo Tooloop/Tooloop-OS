@@ -25,6 +25,7 @@ psmisc
 samba
 ssh
 swaybg
+swayidle
 thunar
 tree
 unzip
@@ -35,4 +36,5 @@ wireplumber
 wlopm
 wlr-randr
 wsdd
+wtype
 zip
