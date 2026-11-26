@@ -7,6 +7,7 @@
     <decoration>server</decoration>
     <gap>0</gap>
     <adaptiveSync>no</adaptiveSync>
+    <allowTearing>no</allowTearing>
   </core>
 
   <theme>
@@ -179,9 +180,6 @@
     </windowRule>
     <windowRule identifier="TooloopOnboarding" serverDecoration="no"/>
 
-    <windowRule identifier="Onboard">
-      <action name="ToggleAlwaysOnTop"/>
-    </windowRule>
   </windowRules>
 
 </labwc_config>
