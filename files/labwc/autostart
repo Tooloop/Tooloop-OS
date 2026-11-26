@@ -28,6 +28,16 @@
 
 
 #-------------------------------------------------------------------------------
+# Hide the mouse cursor after 1 second idle (unclutter replacement)
+#
+# swayidle fires the A-W-h keybind via wtype; labwc then runs HideCursor +
+# WarpCursor (rc.xml). The cursor comes back by itself on any pointer input.
+#-------------------------------------------------------------------------------
+wtype -M alt -M logo h -m alt -m logo &
+swayidle -w timeout 1 'wtype -M alt -M logo h -m alt -m logo' &
+
+
+#-------------------------------------------------------------------------------
 # Start your presentation
 #-------------------------------------------------------------------------------
 /bin/bash /assets/presentation/start-presentation.sh &

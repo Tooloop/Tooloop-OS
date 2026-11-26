@@ -52,8 +52,7 @@ echo " "
 echo " "
 
 # Install base packages
-apt install $(grep -vE "^\s*#" packages.list  | tr "\n" " ")
-
+apt install -y $(grep -vE "^\s*#" packages.list  | tr "\n" " ")
 
 # ------------------------------------------------------------------------------
 # Config
@@ -177,11 +176,8 @@ cp -R "$SCRIPT_PATH"/files/openbox-menu-icons/* /home/tooloop/.config/openbox-me
 mkdir -p /home/tooloop/.config/foot
 cp -R "$SCRIPT_PATH"/files/foot/* /home/tooloop/.config/foot/
 
-# Copy invisible cursor theme (replaces unclutter)
-cp -R "$SCRIPT_PATH"/files/cursor-theme/* /usr/share/icons/
-
 # Copy Clear Sans font
-cp -R "$SCRIPT_PATH"/include/clearsans /usr/share/fonts/truetype
+cp -R "$SCRIPT_PATH"/files/clearsans /usr/share/fonts/truetype
 
 # Copy scripts
 mkdir -p /opt/tooloop

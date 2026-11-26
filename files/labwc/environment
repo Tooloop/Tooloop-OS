@@ -2,10 +2,11 @@
 # Parsed directly by labwc on startup and re-loaded on --reconfigure.
 # KEY=value per line, no shell syntax. $VARS and ~ are expanded.
 
-# Cursor: transparent theme replaces unclutter (no notifications / invisible
-# desktop for signage). The theme is shipped under /usr/share/icons/tooloop.
-XCURSOR_THEME=tooloop-invisible
-XCURSOR_SIZE=8
+# Cursor: kept visible and hidden after 1 second idle by swayidle + the
+# HideCursor/WarpCursor keybind (rc.xml) -- unclutter replacement. No cursor
+# theme is installed; libxcursor falls back to its built-in cursors. For
+# appliances that should never show a cursor, the Tooloop-Packages package
+# 'transparent-cursor' ships an invisible theme.
 
 # Chromium runs wayland-native via --ozone-platform-hint=auto (set in the
 # scripts that launch it), so no MOZ/CHROMIUM env hacks are needed here.
