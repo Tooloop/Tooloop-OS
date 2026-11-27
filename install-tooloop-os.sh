@@ -168,6 +168,20 @@ mkdir -p /home/tooloop/.config
 mkdir -p /home/tooloop/.config/labwc
 cp -R "$SCRIPT_PATH"/files/labwc/* /home/tooloop/.config/labwc/
 
+# Keyboard layout for the wayland session. labwc ignores /etc/default/keyboard
+# and reads XKB_DEFAULT_* from its environment file instead, so we carry the
+# layout chosen in the installer over to labwc.
+if [ -r /etc/default/keyboard ]; then
+  XKBLAYOUT=""; XKBVARIANT=""; XKBMODEL=""; XKBOPTIONS=""
+  . /etc/default/keyboard
+  if [ -n "$XKBLAYOUT" ]; then
+    echo "XKB_DEFAULT_LAYOUT=$XKBLAYOUT" >> /home/tooloop/.config/labwc/environment
+    [ -n "$XKBVARIANT" ] && echo "XKB_DEFAULT_VARIANT=$XKBVARIANT" >> /home/tooloop/.config/labwc/environment
+    [ -n "$XKBMODEL" ] && echo "XKB_DEFAULT_MODEL=$XKBMODEL" >> /home/tooloop/.config/labwc/environment
+    [ -n "$XKBOPTIONS" ] && echo "XKB_DEFAULT_OPTIONS=$XKBOPTIONS" >> /home/tooloop/.config/labwc/environment
+  fi
+fi
+
 # Copy Openbox menu icons
 mkdir -p /home/tooloop/.config/openbox-menu-icons
 cp -R "$SCRIPT_PATH"/files/openbox-menu-icons/* /home/tooloop/.config/openbox-menu-icons/
@@ -183,6 +197,41 @@ cp -R "$SCRIPT_PATH"/files/clearsans /usr/share/fonts/truetype
 mkdir -p /opt/tooloop
 cp -R "$SCRIPT_PATH"/files/scripts /opt/tooloop
 chmod +x /opt/tooloop/scripts/*
+
+# Chromium managed policy, applies to every profile (incl. the temp profiles
+# of the menu browser and the control center) and survives Chromium updates.
+# Replaces the per-launch flags --disable-features=Translate,Infobars and
+# --no-default-browser-check, which are unreliable / partly removed in newer
+# Chromium versions.
+# Chromium reads managed policies from /etc/chromium/policies, but Ubuntu's
+# chromium-browser (the snap wrapper we install) looks in
+# /etc/chromium-browser/policies instead (historically grown, see
+# https://www.chromium.org/administrators/linux-quick-start); some snap
+# versions additionally honor /var/snap/chromium/current/policies. Install
+# the same file to all three locations. Verify in the VM via chrome://policy.
+POLICY_CONTENT=$(cat <<'EOJ'
+{
+  "TranslateEnabled": false,
+  "DefaultBrowserSettingEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "MetricsReportingEnabled": false,
+  "CrashReportingEnabled": false,
+  "SyncDisabled": true,
+  "BrowserSignin": 0,
+  "RestoreOnStartup": 5,
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "DuckDuckGo",
+  "DefaultSearchProviderSearchURL": "https://duckduckgo.com/?q={searchTerms}",
+  "DefaultSearchProviderSuggestURL": "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
+  "NewTabPageLocation": "about:blank"
+}
+EOJ
+)
+for policy_dir in /etc/chromium/policies/managed /etc/chromium-browser/policies/managed /var/snap/chromium/current/policies/managed; do
+  mkdir -p "$policy_dir"
+  echo "$POLICY_CONTENT" > "$policy_dir/tooloop.json"
+  chmod 0644 "$policy_dir/tooloop.json"
+done
 
 # Get control center
 git clone --branch 26.04 https://github.com/tooloop/Tooloop-Control.git /opt/tooloop/control-center
@@ -328,12 +377,6 @@ cat >/etc/samba/smb.conf <<EOF
    path = /assets
    browseable = yes
    writable = yes
-
-[homes]
-   comment = Home Directories
-   browseable = yes
-   writable = yes
-   valid users = %S
 EOF
 
 # Samba has its own password database, system passwords are not used.

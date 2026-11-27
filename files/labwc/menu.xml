@@ -21,7 +21,7 @@
             label="Tools">
 
             <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_browser.png" label="Browser">
-                <action name="Execute" command="chromium --ozone-platform-hint=auto --disable-features=Translate --no-default-browser-check --no-first-run --temp-profile"/>
+                <action name="Execute" command="chromium --ozone-platform-hint=auto --no-default-browser-check --no-first-run"/>
             </item>
             <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_clock.png" label="Clock">
                 <action name="Execute" command="tooloop-clock"/>
