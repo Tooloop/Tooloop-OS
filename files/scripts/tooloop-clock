@@ -1,10 +1,15 @@
 #!/bin/bash
 
-/usr/bin/xclock \
- -digital \
- -strftime "%H:%M:%S" \
- -update 1 \
- -padding 20 \
- -foreground "#e60050" \
- -background grey7 \
- -face "Clear Sans-48" &
+if pgrep -x wlclock > /dev/null; then
+	pkill -x wlclock
+else
+	/usr/bin/wlclock \
+		--clock-colour "#e60050" \
+		--background-colour "#00000000" \
+		--border-colour "#00000000" \
+		--hand-width  6 \
+		--marking-width 2 \
+		--layer "background" \
+		--no-input \
+		--size 480 &
+fi
