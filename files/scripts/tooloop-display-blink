@@ -14,14 +14,14 @@ export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
 # black background from the autostart.
 
 PIDS=""
-for color in "#e60050" black "#e60050" black "#e60050" black "#e60050" black; do
+for color in "#e60050" black "#e60050" black "#e60050" black "#e60050" black "#e60050" black "#e60050" black "#e60050" black "#e60050" black; do
     for pid in $PIDS; do
         kill "$pid" 2>/dev/null
     done
     PIDS=""
     swaybg -m solid_color -c "$color" >/dev/null 2>&1 &
     PIDS="$!"
-    sleep 0.15
+    sleep 0.1
 done
 
 for pid in $PIDS; do
