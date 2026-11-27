@@ -5,8 +5,6 @@
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
 
-
-
 # 2017-02-06T09:52:55+0100
 ISO_DATE=$(date --iso-8601=seconds)
 FILE="/assets/screenshots/$ISO_DATE"

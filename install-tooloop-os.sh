@@ -73,6 +73,8 @@ cat >/etc/sudoers.d/tooloop <<EOF
 Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/opt/tooloop/scripts"
 # make an alias for wayvnc start and stop commands
 Cmnd_Alias VNC_CMNDS = /bin/systemctl start wayvnc, /bin/systemctl stop wayvnc
+# keep the wayland session environment across sudo (gui tools run via sudo)
+Defaults env_keep += "XDG_RUNTIME_DIR WAYLAND_DISPLAY"
 # allow these commands without using a password
 tooloop     ALL=(ALL) NOPASSWD: /sbin/poweroff, /sbin/reboot, /sbin/shutdown, VNC_CMNDS
 EOF
@@ -160,6 +162,12 @@ systemctl mask unattended-upgrades.service
 cp "$SCRIPT_PATH"/files/bashrc /home/tooloop/.bashrc
 chown tooloop:tooloop /home/tooloop/.bashrc
 
+# Wayland session environment for every login shell (SSH + local console):
+# both tooloop and root get XDG_RUNTIME_DIR/WAYLAND_DISPLAY pointing at the
+# tooloop session, so GUI tools work from anywhere. See the file's header.
+cp "$SCRIPT_PATH"/files/profile.d/tooloop-wayland.sh /etc/profile.d/
+chmod 0644 /etc/profile.d/tooloop-wayland.sh
+
 # Copy labwc theme
 cp -R "$SCRIPT_PATH"/files/labwc-theme/* /usr/share/themes/
 
@@ -240,9 +248,11 @@ git clone --branch 26.04 https://github.com/tooloop/Tooloop-Control.git /opt/too
 /bin/bash /opt/tooloop/control-center/install.sh
 
 # Create a systemd service for control center
-# Runs as a root system service; all display/audio access goes through the
-# tooloop user session, which the controllers wrap with their own env
-# (XDG_RUNTIME_DIR/WAYLAND_DISPLAY for wlopm, su -c pactl for audio).
+# Runs as a root system service. Systemd units see no PAM/profile environment,
+# so the wayland session variables come from /etc/default/tooloop; the
+# controllers additionally wrap calls with their own env as a fallback.
+echo "XDG_RUNTIME_DIR=/run/user/$(id -u tooloop)" >/etc/default/tooloop
+echo "WAYLAND_DISPLAY=wayland-0" >>/etc/default/tooloop
 mkdir -p /usr/lib/systemd/system/
 cat > /usr/lib/systemd/system/tooloop-control.service <<EOF
 [Unit]
@@ -250,6 +260,7 @@ Description=Tooloop control center
 After=network.target
 
 [Service]
+EnvironmentFile=/etc/default/tooloop
 ExecStart=/opt/tooloop/control-center/venv/bin/python /opt/tooloop/control-center/app.py
 Restart=always
 
@@ -387,8 +398,10 @@ if ! pdbedit -L 2>/dev/null | grep -q '^tooloop:'; then
 fi
 
 # File sharing for macOS (avahi/mDNS), Windows Explorer network discovery
-# (wsd via wsdd), legacy \\hostname resolution (nmbd), and plain UNC paths
-systemctl enable --now smbd nmbd wsdd
+# (wsdd-server — Debian split wsdd into a client-only 'wsdd' package without
+# a service and 'wsdd-server' providing wsdd-server.service),
+# legacy \\hostname resolution (nmbd), and plain UNC paths
+systemctl enable --now smbd nmbd wsdd-server
 
 # Publish services over Avahi/Bonjour
 cp /usr/share/doc/avahi-daemon/examples/sftp-ssh.service /etc/avahi/services

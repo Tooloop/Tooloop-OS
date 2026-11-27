@@ -1,11 +1,5 @@
 #!/bin/bash
 
-# Wayland session defaults: this script also runs from cron, SSH or other
-# non-session contexts, where labwc has not exported anything
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
-
-
 # Flash the desktop background black / Tooloop-magenta a few times.
 # Replaces the old xsetroot -solid implementation.
 #
