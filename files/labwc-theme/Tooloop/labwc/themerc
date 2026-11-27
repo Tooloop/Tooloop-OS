@@ -26,7 +26,7 @@ window.active.title.bg: solid
 window.active.title.bg.color: #282828
 window.active.label.text.color: #ffffff
 window.active.button.unpressed.image.color: #ffffff
-window.active.border.color: #181818
+window.active.border.color: #333
 
 #======================================
 #     Unfocused Window Settings
@@ -36,7 +36,7 @@ window.inactive.title.bg: solid
 window.inactive.title.bg.color: #181818
 window.inactive.label.text.color: #404040
 window.inactive.button.unpressed.image.color: #ffffff
-window.inactive.border.color: #181818
+window.inactive.border.color: #333
 
 #======================================
 #     Global Width and Padding Settings
@@ -49,6 +49,7 @@ menu.items.padding.x: 5
 menu.items.padding.y: 5
 menu.overlap.x: 0
 menu.overlap.y: 0
+window.button.hover.bg.corner-radius: 5
 
 #======================================
 #     Menu Border
