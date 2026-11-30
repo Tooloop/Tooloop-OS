@@ -343,10 +343,16 @@ Components: main
 Description: Local repository for Tooloop presentations and addons
 EOF
 
-# Add to apt source list
-if ! grep -q file:/assets/packages /etc/apt/sources.list; then
-  echo "deb [allow-insecure=yes] file:/assets/packages ./" | tee -a /etc/apt/sources.list
-fi
+# Add to apt sources (deb822 format, as recommended by `apt modernize-sources`).
+# Suites "./" marks a flat repository without components; "Trusted: yes" is
+# the deb822 replacement for the old "[allow-insecure=yes]" option and also
+# covers it (it implies allow-insecure, allow-weak, allow-downgrade).
+cat > /etc/apt/sources.list.d/tooloop-packages.sources <<EOF
+Types: deb
+URIs: file:/assets/packages
+Suites: ./
+Trusted: yes
+EOF
 
 # Stop apt from removing empty folders when uninstalling stuff
 touch /assets/data/.keep
