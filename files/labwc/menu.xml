@@ -2,7 +2,7 @@
 <openbox_menu>
     <menu id="root-menu">
 
-        <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_start_presentation.png" label="Start presentation">
+        <item icon="/home/tooloop/.config/openbox-menu-icons/menu_icon_start_presentation.png" label="Start presentation  ">
             <action name="Execute" command="/bin/bash /assets/presentation/start-presentation.sh"/>
         </item>
 

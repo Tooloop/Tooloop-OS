@@ -6,15 +6,20 @@
 #     Menu Settings
 #======================================
 
-menu.title.bg.color: #a2185b
+menu.width.max: 500
+menu.overlap.x: 2
+menu.overlap.y: 3
+menu.title.bg.color: #282828
 menu.title.text.color: #ffffff
 menu.title.text.justify: center
-
-menu.separator.color: #404040
-
+menu.separator.width: 1
+menu.separator.color: #303030
+menu.separator.padding.width: 0
+menu.separator.padding.height: 5
+menu.items.padding.x: 7
+menu.items.padding.y: 7
 menu.items.bg.color: #282828
 menu.items.text.color: #ffffff
-
 menu.items.active.bg.color: #e60050
 menu.items.active.text.color: #ffffff
 
@@ -45,10 +50,6 @@ window.inactive.border.color: #333
 border.width: 1
 window.titlebar.padding.width: 5
 window.titlebar.padding.height: 5
-menu.items.padding.x: 5
-menu.items.padding.y: 5
-menu.overlap.x: 0
-menu.overlap.y: 0
 window.button.hover.bg.corner-radius: 5
 
 #======================================
@@ -62,11 +63,19 @@ menu.border.color: #404040
 #     Osd
 #======================================
 
-osd.bg.color: #282828
+osd.bg.color: #282828f3
 osd.label.text.color: #ffffff
-osd.border.color: #c3314f
 osd.border.color: #404040
 osd.border.width: 1
+osd.window-switcher.style-thumbnail.padding: 20
+osd.window-switcher.style-thumbnail.item.width: 300
+osd.window-switcher.style-thumbnail.item.height: 240
+osd.window-switcher.style-thumbnail.item.padding: 20
+osd.window-switcher.style-thumbnail.item.active.border.width: 0
+osd.window-switcher.style-thumbnail.item.active.border.color: #ffffff80
+osd.window-switcher.style-thumbnail.item.active.bg.color: #ffffff20
+osd.window-switcher.style-thumbnail.item.icon.size: 48
+osd.window-switcher.preview.border.width: 0
 
 #======================================
 #     Title Justification

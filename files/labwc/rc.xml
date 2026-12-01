@@ -41,6 +41,10 @@
     </font>
   </theme>
 
+  <windowSwitcher preview="yes" outlines="no" unshade="no" order="focus">
+    <osd show="yes" style="thumbnail" output="all" thumbnailLabelFormat="%I" />
+  </windowSwitcher>
+
   <!-- <placement>
     <policy>automatic</policy>
   </placement> -->
@@ -73,10 +77,9 @@
     </keybind>
 
     <!-- Hide the cursor and warp it off-screen. Triggered by swayidle after
-         1 second of idle (unclutter replacement); also usable manually. -->
+         2 second of idle (unclutter replacement); also usable manually. -->
     <keybind key="A-W-h">
       <action name="HideCursor"/>
-      <action name="WarpCursor" x="-1" y="-1"/>
     </keybind>
 
     <keybind key="A-Tab">
@@ -171,7 +174,9 @@
     name is left empty, the touch configuration applies to all touch
     devices or functions as a fallback. Multiple touch configurations
     can exist.
-    See the libinput device section for obtaining the device names.
+
+    You can obtain device names by running *libinput list-devices* as root 
+    or member of the input group.
 
     Direct cursor movement to a specified output. If the compositor is
     running in nested mode, this does not take effect.
@@ -186,13 +191,38 @@
   </touch>
 
   <!-- https://wayland.freedesktop.org/libinput/doc/latest/configuration.html -->
+  <!--
+    The *category* attribute is optional and can be set to touch, touchpad,
+    non-touch, default or the name of a device. You can obtain device names by
+    running *libinput list-devices* as root or member of the input group.
+
+    Tap is set to *yes* by default. All others are left blank in order to use
+    device defaults.
+
+    All values are [yes|no] except for:
+      - pointerSpeed [-1.0 to 1.0]
+      - accelProfile [flat|adaptive|custom]
+      - tapButtonMap [lrm|lmr]
+      - clickMethod [none|buttonAreas|clickfinger]
+      - clickfingerButtonMap [lrm|lmr]
+      - scrollMethod [twoFinger|edge|onbutton|none]
+      - sendEventsMode [yes|no|disabledOnExternalMouse]
+      - calibrationMatrix [six float values split by space]
+      - rotationAngle [0-359]
+      - scrollFactor [float]
+
+    The following <libinput>...</libinput> block may not be complete for
+    your requirements. Default values are device specific. Only set an option
+    if you require to override the default. Valid values must be inserted.
+
+  -->
   <libinput>
     <device category="default">
       <naturalScroll>yes</naturalScroll>
       <!-- <leftHanded>no</leftHanded> -->
       <!-- <pointerSpeed>0.0</pointerSpeed> -->
       <!-- <accelProfile>adaptive</accelProfile> -->
-      <tap>yes</tap>
+      <!-- <tap>no</tap> -->
       <!-- <tapButtonMap>lrm</tapButtonMap> -->
       <!-- <tapAndDrag>yes</tapAndDrag> -->
       <!-- <dragLock>yes</dragLock> -->
@@ -223,6 +253,7 @@
       -->
     </device>
   </libinput>
+
   <!--
     # Window Rules
     #   - Criteria can consist of 'identifier', 'title', 'sandboxEngine' or

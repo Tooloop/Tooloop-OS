@@ -1,4 +1,5 @@
 # labwc autostart
+#
 # Executed as a shell script after labwc has started and read its
 # configuration. All lines run in the background by appending &.
 
@@ -15,26 +16,18 @@
 
 
 #-------------------------------------------------------------------------------
-# Rotate touch input
-#
-# Under Wayland, touchscreen calibration is done via libinput instead of
-# xinput. Set a per-device 'Coordinate Transformation Matrix' through a udev
-# hwdb rule, e.g. /etc/udev/hwdb.d/61-tooloop-touch.hwdb:
-#   libinput:name:*Pixart Imaging, Inc. Optical Touch*:dmi:*
-#    LIBINPUT_CALIBRATION_MATRIX=0 -1 1 1 0 0
-# then apply with: systemd-hwdb update && udevadm trigger
-# See http://tooloop.org/Cookbook/Touch%20Input%20Mapping for the matrizes.
+# Touch input Mapping is done in rc.xml
 #-------------------------------------------------------------------------------
 
 
 #-------------------------------------------------------------------------------
-# Hide the mouse cursor after 1 second idle (unclutter replacement)
+# Hide the mouse cursor after 2 seconds idle (unclutter replacement)
 #
-# swayidle fires the A-W-h keybind via wtype; labwc then runs HideCursor +
-# WarpCursor (rc.xml). The cursor comes back by itself on any pointer input.
+# swayidle fires the A-W-h keybind via wtype; labwc then runs HideCursor
+# (key binding in rc.xml). The cursor comes back by itself on any pointer input.
 #-------------------------------------------------------------------------------
 wtype -M alt -M logo h -m alt -m logo &
-swayidle -w timeout 1 'wtype -M alt -M logo h -m alt -m logo' &
+swayidle -w timeout 2 'wtype -M alt -M logo h -m alt -m logo' &
 
 
 #-------------------------------------------------------------------------------
