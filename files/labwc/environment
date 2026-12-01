@@ -1,0 +1,7 @@
+# labwc environment file
+# Parsed by labwc on startup (and re-read on --reconfigure).
+# KEY=value per line, no shell syntax. The install script appends the
+# XKB_DEFAULT_* lines from /etc/default/keyboard to this file.
+
+# GTK apps (pavucontrol, thunar, mousepad) always in dark mode
+GTK_THEME=Adwaita:dark
