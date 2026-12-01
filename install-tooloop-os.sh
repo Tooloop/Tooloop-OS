@@ -198,6 +198,10 @@ cp -R "$SCRIPT_PATH"/files/openbox-menu-icons/* /home/tooloop/.config/openbox-me
 mkdir -p /home/tooloop/.config/foot
 cp -R "$SCRIPT_PATH"/files/foot/* /home/tooloop/.config/foot/
 
+# Copy GTK config
+mkdir -p /home/tooloop/.config/gtk-3.0
+cp -R "$SCRIPT_PATH"/files/gtk-3.0/* /home/tooloop/.config/gtk-3.0/
+
 # Copy Clear Sans font
 cp -R "$SCRIPT_PATH"/files/clearsans /usr/share/fonts/truetype
 
